@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Past-paper practice hub: IGCSE Economics 0455, IGCSE Chemistry 0620, IGCSE Physics 0625 and A Level Chemistry 9701, with official mark schemes, wrong answer book, statistics and local progress saving.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Practice Hub">
+<meta property="og:title" content="Practice Hub">
+<meta property="og:description" content="Four past-paper practice sites: IGCSE Economics 0455, IGCSE Chemistry 0620, IGCSE Physics 0625 and A Level Chemistry 9701, with official mark schemes, wrong-answer book, statistics and local progress saving.">
+<meta property="og:url" content="./">
+<meta property="og:image" content="hub-cover.webp">
+<meta property="og:image:secure_url" content="hub-cover.webp">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Practice Hub">
+<meta name="twitter:description" content="933 + 574 + 1458 + 1760 multiple-choice and 180 + 385 + 993 + 572 structured questions, each shown as the original paper page with the official mark scheme.">
+<meta name="twitter:image" content="hub-cover.webp">
+<meta name="theme-color" content="#5b8db8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b8db8'/%3E%3Ctext x='32' y='45' font-size='30' font-weight='700' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3EI%3C/text%3E%3C/svg%3E">
+<title>Practice Hub</title>
+<style>
+:root{
+  /* soft blue-grey page; Morandi accents: cheese yellow for economics, muted blue for chemistry */
+  --bg:#eef2f7; --card:#fbfcfe; --ink:#2b3540; --muted:#71808f; --line:#d9e3ed;
+  --econ:#e0a92c; --econ-deep:#8a6300; --econ-soft:#fbf0d6; --econ-line:#e8cf88; --econ-tint:#f7e7bd;
+  --chem:#5b8db8; --chem-deep:#3c6489; --chem-soft:#e4edf6; --chem-line:#b7cfe1; --chem-tint:#dce9f4;
+  --alchem:#b5655f; --alchem-deep:#8f453f; --alchem-soft:#f4e2df; --alchem-line:#e0bab4; --alchem-tint:#eed4d0;
+  --physics:#7fa650; --physics-deep:#47662a; --physics-soft:#e9f3de; --physics-line:#bcd79b; --physics-tint:#dcecc9;
+  --radius:18px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+a:focus-visible, .card:focus-visible{outline:2px solid var(--chem); outline-offset:4px;}
+body{
+  background:
+    radial-gradient(1200px 620px at 12% -8%, rgba(224,169,44,.13) 0%, rgba(224,169,44,0) 58%),
+    radial-gradient(1100px 600px at 88% -6%, rgba(91,141,184,.16) 0%, rgba(91,141,184,0) 58%),
+    radial-gradient(900px 520px at 50% 104%, rgba(181,101,95,.12) 0%, rgba(181,101,95,0) 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6; min-height:100vh;
+}
+.wrap{max-width:920px; margin:0 auto; padding:72px 20px 64px;}
+header{text-align:center; margin-bottom:44px;}
+.kicker{display:inline-block; font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--chem-deep); background:var(--chem-soft); border:1px solid var(--chem-line);
+  padding:5px 14px; border-radius:999px; margin-bottom:18px;}
+h1{font-size:34px; line-height:1.25; letter-spacing:-.01em; font-weight:700;}
+.sub{margin-top:14px; color:var(--muted); font-size:15px;}
+.monitor{position:fixed; top:14px; right:16px; z-index:20; display:inline-flex; align-items:center; gap:6px;
+  font-size:11.5px; font-weight:600; letter-spacing:.04em; color:#8b95a1; text-decoration:none;
+  background:rgba(255,255,255,.86); border:1px solid #e6eaef; border-radius:999px;
+  padding:5px 11px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  transition:color .16s, border-color .16s, background .16s;}
+.monitor:hover{color:#5b6470; border-color:#d5dbe2; background:#fff;}
+.monitor svg{width:12px; height:12px; opacity:.75;}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:22px;}
+.card{
+  display:block; text-decoration:none; color:inherit; position:relative; overflow:hidden;
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:30px 28px 26px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(60,90,120,.06), 0 10px 26px rgba(60,90,120,.10);
+  transition:transform .2s cubic-bezier(.2,.7,.3,1), box-shadow .2s ease, border-color .2s ease;
+}
+.card::before{content:""; position:absolute; inset:0 0 auto 0; height:5px;}
+.card.econ::before{background:linear-gradient(90deg,var(--econ),#f0cd72);}
+.card.physics::before{background:linear-gradient(90deg,var(--physics),#a8cc76);}
+.card.chem::before{background:linear-gradient(90deg,var(--chem),#8fb2d2);}
+.card.alchem::before{background:linear-gradient(90deg,var(--alchem),#d69a94);}
+.card:hover{transform:translateY(-4px);}
+.card.econ:hover{border-color:var(--econ-line); box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 2px 5px rgba(120,95,40,.08), 0 18px 38px rgba(120,95,40,.16);}
+.card.physics:hover{border-color:var(--physics-line); box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 2px 5px rgba(90,120,50,.08), 0 18px 38px rgba(90,120,50,.16);}
+.card.chem:hover{border-color:var(--chem-line); box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 2px 5px rgba(60,90,120,.08), 0 18px 38px rgba(60,90,120,.17);}
+.card.alchem:hover{border-color:var(--alchem-line); box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 2px 5px rgba(140,80,74,.08), 0 18px 38px rgba(140,80,74,.17);}
+.badge{display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600;
+  letter-spacing:.04em; padding:5px 12px; border-radius:999px; margin-bottom:16px;}
+.card.econ .badge{background:var(--econ-soft); color:var(--econ-deep); border:1px solid var(--econ-line);}
+.card.physics .badge{background:var(--physics-soft); color:var(--physics-deep); border:1px solid var(--physics-line);}
+.card.chem .badge{background:var(--chem-soft); color:var(--chem-deep); border:1px solid var(--chem-line);}
+.card.alchem .badge{background:var(--alchem-soft); color:var(--alchem-deep); border:1px solid var(--alchem-line);}
+.dot{width:7px; height:7px; border-radius:50%;}
+.card.econ .dot{background:var(--econ);}
+.card.physics .dot{background:var(--physics);}
+.card.chem .dot{background:var(--chem);}
+.card.alchem .dot{background:var(--alchem);}
+.card h2{font-size:23px; letter-spacing:-.01em; margin-bottom:4px;}
+.code{font-size:13px; color:var(--muted); font-weight:500; margin-bottom:18px;}
+.stats{display:flex; gap:26px; margin-bottom:18px;}
+.stat b{display:block; font-size:26px; line-height:1.15; letter-spacing:-.02em;}
+.card.econ .stat b{color:var(--econ-deep);}
+.card.physics .stat b{color:var(--physics-deep);}
+.card.chem .stat b{color:var(--chem-deep);}
+.card.alchem .stat b{color:var(--alchem-deep);}
+.stat span{font-size:11.5px; color:var(--muted); letter-spacing:.03em;}
+.tags{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:22px;}
+.tag{font-size:11.5px; padding:3px 9px; border-radius:7px; background:#f1f4f8; color:#5d6c7b; border:1px solid #e2e8ef;}
+.cta{display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600;
+  padding:11px 20px; border-radius:11px; color:#fff;}
+.card.econ .cta{background:linear-gradient(180deg,#edbc4a,var(--econ)); color:#3b2e00;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 2px 5px rgba(160,120,20,.28), 0 8px 18px rgba(160,120,20,.22);}
+.card.physics .cta{background:linear-gradient(180deg,#93bd63,var(--physics)); color:#1e2a12;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 2px 5px rgba(90,120,50,.26), 0 8px 18px rgba(90,120,50,.24);}
+.card.chem .cta{background:linear-gradient(180deg,#7ba3c8,var(--chem)); color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 2px 5px rgba(60,100,140,.26), 0 8px 18px rgba(60,100,140,.24);}
+.card.econ:hover .cta{background:linear-gradient(180deg,#f3c65c,#e5b134);}
+.card.physics:hover .cta{background:linear-gradient(180deg,#a2c977,#86ab56);}
+.card.chem:hover .cta{background:linear-gradient(180deg,#87accf,#5283b0);}
+.card.alchem .cta{background:linear-gradient(180deg,#c9807a,var(--alchem)); color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 2px 5px rgba(140,70,64,.26), 0 8px 18px rgba(140,70,64,.24);}
+.card.alchem:hover .cta{background:linear-gradient(180deg,#d48e88,#a85751);}
+.arrow{transition:transform .2s cubic-bezier(.2,.7,.3,1);}
+.card:hover .arrow{transform:translateX(4px);}
+.foot{margin-top:44px; text-align:center; color:var(--muted); font-size:13px; line-height:1.9;}
+.foot b{color:#5d6c7b; font-weight:600;}
+.pill{display:inline-block; background:#e7ecf2; border:1px solid #dbe3ec; color:#5d6c7b;
+  padding:3px 10px; border-radius:999px; font-size:12px; margin:0 3px;}
+@media (max-width:640px){
+  .wrap{padding:44px 16px 48px;}
+  h1{font-size:27px;}
+  .stats{gap:20px;}
+  .card{padding:24px 22px 22px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="kicker">IGCSE &amp; A Level Past Papers</span>
+    <h1>Past Paper Practice Hub</h1>
+    <p class="sub">Practice by syllabus topic · Full paper-page screenshots · Official mark schemes · Wrong-answer book &amp; statistics · Progress saved in this browser</p>
+  </header>
+
+  <main class="grid">
+    <a class="card econ" href="econ/">
+      <span class="badge"><span class="dot"></span>ECONOMICS</span>
+      <h2>IGCSE Economics</h2>
+      <p class="code">0455 · 2027–2029 syllabus</p>
+      <div class="stats">
+        <div class="stat"><b>933</b><span>MULTIPLE CHOICE</span></div>
+        <div class="stat"><b>180</b><span>STRUCTURED</span></div>
+        <div class="stat"><b>36</b><span>TOPICS</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag">Revision Notes</span>
+        <span class="tag">Highlights &amp; Annotations</span>
+        <span class="tag">Wrong Answer Book</span>
+        <span class="tag">Statistics</span>
+      </div>
+      <span class="cta">Open Economics site <span class="arrow">→</span></span>
+    </a>
+
+    <a class="card chem" href="chem/">
+      <span class="badge"><span class="dot"></span>CHEMISTRY</span>
+      <h2>IGCSE Chemistry</h2>
+      <p class="code">0620 · 2022–2024 new-syllabus papers</p>
+      <div class="stats">
+        <div class="stat"><b>574</b><span>MULTIPLE CHOICE</span></div>
+        <div class="stat"><b>385</b><span>STRUCTURED</span></div>
+        <div class="stat"><b>12</b><span>TOPICS</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag">Official Mark Schemes</span>
+        <span class="tag">Per-part Marking</span>
+        <span class="tag">Wrong Answer Book</span>
+        <span class="tag">Statistics</span>
+      </div>
+      <span class="cta">Open Chemistry site <span class="arrow">→</span></span>
+    </a>
+
+    <a class="card alchem" href="alchem/">
+      <span class="badge"><span class="dot"></span>A LEVEL CHEMISTRY</span>
+      <h2>A Level Chemistry</h2>
+      <p class="code">9701 · AS &amp; A2 · Physical / Inorganic / Organic / Analytical</p>
+      <div class="stats">
+        <div class="stat"><b>1760</b><span>MULTIPLE CHOICE</span></div>
+        <div class="stat"><b>572</b><span>STRUCTURED</span></div>
+        <div class="stat"><b>8</b><span>SECTIONS</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag">Official Mark Schemes</span>
+        <span class="tag">Per-part Marking</span>
+        <span class="tag">Wrong Answer Book</span>
+        <span class="tag">Statistics</span>
+      </div>
+      <span class="cta">Open A Level Chemistry <span class="arrow">→</span></span>
+    </a>
+    <a class="card physics" href="physics/">
+      <span class="badge"><span class="dot"></span>PHYSICS</span>
+      <h2>IGCSE Physics</h2>
+      <p class="code">0625 · 2016–2028 syllabus · 2003–2015 M/J &amp; O/N papers</p>
+      <div class="stats">
+        <div class="stat"><b>1458</b><span>MULTIPLE CHOICE</span></div>
+        <div class="stat"><b>993</b><span>STRUCTURED</span></div>
+        <div class="stat"><b>25</b><span>TOPICS</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag">Official Mark Schemes</span>
+        <span class="tag">Per-part Marking</span>
+        <span class="tag">Wrong Answer Book</span>
+        <span class="tag">Statistics</span>
+      </div>
+      <span class="cta">Open Physics site <span class="arrow">→</span></span>
+    </a>
+  </main>
+
+  <p class="foot">
+    The four sites are fully independent — <b>accounts and progress never mix</b><br>
+    Guest mode saves on this device · register to sync to the cloud and continue on any device
+  </p>
+</div>
+</body>
+</html>

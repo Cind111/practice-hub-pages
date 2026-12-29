@@ -1,0 +1,10 @@
+{
+  "name": "igcse-chemistry-0620-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IGCSE Chemistry 0620 practice site with guest mode, accounts and cross-device sync",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
