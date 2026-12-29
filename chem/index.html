@@ -448,6 +448,7 @@ textarea.notebox{min-height:70px; background:#fafcfe;}
 .sq-title-row b{min-width:78px;}
 .sq-title-row span{font-weight:600; color:var(--ink);}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -2776,20 +2777,21 @@ function resetAll(){
   save(); renderStats();
 }
 
+
+const SB_URL = "https://njxmltaewgrtpbhulug.supabase.co";
+const SB_KEY = "sb_publishable_YIrkxj6XoSMMIkMUAX94uw_Kq5SG8CS";
+const SB_SITE = "chem";
+const supa = (window.supabase && SB_URL && SB_KEY && !SB_URL.startsWith("__"))
+  ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } })
+  : null;
+const emailOf = u => (u + "@practice.local").toLowerCase();
 /* ---------- account & cloud sync (guest mode by default) ---------- */
 const acct = { user:null, mode:"login", busy:false, syncing:false, dirty:false,
                timer:null, pollTimer:null, serverAt:0, localAt:0 };
 function api(path, opts){
-  opts = opts || {};
-  return fetch(withShare(path), {
-    credentials:"same-origin", method:opts.method || "GET",
-    headers:opts.body ? {"Content-Type":"application/json"} : {},
-    body:opts.body ? JSON.stringify(opts.body) : undefined
-  }).then(r=>r.json().catch(()=>({})).then(d=>{
-    if(!r.ok || !d.ok) throw new Error(d.error || ("Request failed ("+r.status+")"));
-    return d;
-  })).catch(e=>{ if(e && e.name==="TypeError") throw new Error("Cannot reach the server. Check your connection."); throw e; });
+  return Promise.reject(new Error("Cloud sync uses Supabase directly."));
 }
+
 function renderAccount(){
   const guest = !acct.user;
   $("#acctUser").textContent = guest ? "Guest" : acct.user;
@@ -2799,6 +2801,7 @@ function renderAccount(){
   $("#acctLogoutBtn").classList.toggle("hidden", guest);
   if(guest) $("#acctSync").textContent = "Saved on this device only";
 }
+
 function openAccount(mode){
   acct.mode = mode;
   $("#acctErr").style.display = "none";
@@ -2821,24 +2824,28 @@ async function submitAccount(){
   const username=$("#acctName").value.trim();
   const password=$("#acctPass").value;
   if(!username || !password) return acctError("Enter both username and password.");
-  if(acct.mode==="register" && !/^[A-Za-z0-9_]{3,20}$/.test(username))
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username))
     return acctError("Username: 3–20 letters, numbers or underscores only.");
   if(password.length<6) return acctError("Password must be at least 6 characters.");
+  if(!supa) return acctError("Cloud sync is not configured on this deployment.");
   acct.busy=true; $("#acctSubmit").disabled=true; $("#acctSubmit").textContent="Please wait…";
   try{
-    const d = await api("api/"+(acct.mode==="login"?"login":"register"), {method:"POST", body:{username,password}});
-    acct.user=d.user; acct.serverAt=0; acct.localAt=0; acct.dirty=false;
-    storeUser = d.user;   // from here on local data belongs to this account
+    const email=emailOf(username);
+    const res = acct.mode==="login"
+      ? await supa.auth.signInWithPassword({email,password})
+      : await supa.auth.signUp({email,password});
+    if(res.error) throw res.error;
+    const user = res.data && res.data.user;
+    if(!user) throw new Error("Account created. Please check your email to confirm, then log in.");
+    if(!res.data.session) throw new Error("Please log in to finish signing up.");
+    acct.user=username; storeUser=username;
+    acct.localAt=0; acct.serverAt=0; acct.dirty=false;
     renderAccount(); closeAccount(); $("#acctPass").value="";
     $("#acctSync").textContent="Syncing…";
     if(acct.mode==="register"){
-      /* creating an account carries the guest's work over to it */
       await pushState(true);
     }else{
-      /* logging in must show that account only: swap the guest workspace for
-         the account's own cache before talking to the server, otherwise guest
-         answers could be pushed into somebody else's account */
-      S = load();
+      S = load(); NState = loadN();
       pruneDropped(S);
       reconcileOfficialAnswers(S);
       const changed=await pullState(true);
@@ -2848,25 +2855,25 @@ async function submitAccount(){
   }catch(e){ acctError(e.message); }
   finally{ acct.busy=false; $("#acctSubmit").disabled=false; $("#acctSubmit").textContent=acct.mode==="login"?"Log in":"Create account"; }
 }
+
 async function doLogout(){
-  try{ await api("api/logout",{method:"POST"}); }catch(e){}
+  try{ if(supa) await supa.auth.signOut(); }catch(e){}
   const was = acct.user;
   acct.user=null; acct.dirty=false; acct.serverAt=0; acct.localAt=0;
   clearTimeout(acct.timer); clearInterval(acct.pollTimer); acct.timer=null; acct.pollTimer=null;
-  /* Remove this account's local cache as well: after logging out nothing of
-     the account may remain on this device, in either storage area. */
   if(was){
-    try{ localStorage.removeItem(SKEY+"_"+was); }catch(e){}
+    try{ localStorage.removeItem(SKEY+"_"+was); localStorage.removeItem(NSKEY+"_"+was); }catch(e){}
   }
-  /* guest mode is always a clean, independent workspace */
   storeUser = null;
   S = emptyS();
   reconcileOfficialAnswers(S);
-  try{ sessionStorage.removeItem(SKEY); }catch(e){}
+  NState = emptyN();
+  try{ sessionStorage.removeItem(SKEY); sessionStorage.removeItem(NSKEY); }catch(e){}
   session = null; sqSession = null;
   renderAccount();
   switchView("home");
 }
+
 function scheduleSync(){
   if(!acct.user) return;
   acct.dirty=true;
@@ -2884,31 +2891,48 @@ async function pushState(force){
   if(acct.syncing && !force){ scheduleSync(); return; }
   acct.syncing=true;
   try{
-    const d=await api("api/state",{method:"PUT",body:{s:S}});
-    acct.serverAt=d.updatedAt; acct.localAt=d.updatedAt; acct.dirty=false;
+    if(!supa) throw new Error("Cloud sync unavailable");
+    const { data:{user}, error:ue } = await supa.auth.getUser();
+    if(ue) throw ue;
+    if(!user) throw new Error("Not signed in");
+    const now = Date.now();
+    const row = { user_id:user.id, site:SB_SITE, s:S, ns:NState, updated_at:new Date(now).toISOString() };
+    const { error } = await supa.from("practice_state").upsert(row, { onConflict:"user_id,site" });
+    if(error) throw error;
+    acct.serverAt=now; acct.localAt=now; acct.dirty=false;
     $("#acctSync").textContent="Synced ✓";
   }catch(e){
     $("#acctSync").textContent="Sync failed · retrying";
     setTimeout(()=>{ if(acct.user && acct.dirty) pushState(false); },5000);
   }finally{ acct.syncing=false; }
 }
+
 async function pullState(force){
   if(!acct.user) return false;
   try{
-    const d=await api("api/state");
-    if(d.state && (!acct.dirty || force) && d.updatedAt>acct.localAt){
-      S=normalizeS(d.state.s);
+    if(!supa) return false;
+    const { data:{user}, error:ue } = await supa.auth.getUser();
+    if(ue) throw ue;
+    if(!user) return false;
+    const { data, error } = await supa.from("practice_state")
+      .select("s,ns,updated_at").eq("user_id",user.id).eq("site",SB_SITE).maybeSingle();
+    if(error) throw error;
+    const ts = data ? new Date(data.updated_at).getTime() : 0;
+    if(data && (!acct.dirty || force) && ts>acct.localAt){
+      S=normalizeS(data.s); NState=normalizeN ? normalizeN(data.ns) : (data.ns||{});
       pruneDropped(S);
       reconcileOfficialAnswers(S);
       rawSet(curSKey(), JSON.stringify(S));
-      acct.localAt=d.updatedAt; acct.serverAt=d.updatedAt; acct.dirty=false;
+      rawSet(curNKey(), JSON.stringify(NState));
+      acct.localAt=ts; acct.serverAt=ts; acct.dirty=false;
       $("#acctSync").textContent="Synced ✓";
       return true;
     }
-    if(!d.state && force){ await pushState(true); return true; }
+    if(!data && force){ await pushState(true); return true; }
   }catch(e){ /* keep local data when offline */ }
   return false;
 }
+
 function startPolling(){
   clearInterval(acct.pollTimer);
   acct.pollTimer=setInterval(async ()=>{
@@ -2922,7 +2946,26 @@ document.addEventListener("visibilitychange",()=>{
     pullState(false).then(c=>{ if(c) switchView(viewNow); });
   }
 });
-async function initAccount(){ renderAccount(); }
+async function initAccount(){
+  renderAccount();
+  if(!supa) return;
+  try{
+    const { data } = await supa.auth.getSession();
+    const sbSession = data && data.session;
+    if(sbSession && sbSession.user){
+      const uname = (sbSession.user.email || "").split("@")[0];
+      acct.user = uname; storeUser = uname;
+      renderAccount();
+      $("#acctSync").textContent="Syncing…";
+      S = load(); NState = loadN();
+      pruneDropped(S); reconcileOfficialAnswers(S);
+      const changed = await pullState(true);
+      if(changed) switchView(viewNow);
+      startPolling();
+    }
+  }catch(e){}
+}
+
 /* Guest progress must not outlive the window. sessionStorage already dies with
    the tab, so nothing survives a close. A reload fires pagehide too, and
    wiping there would throw away the guest's own work, so only the browser's
